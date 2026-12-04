@@ -3,6 +3,7 @@ import { MainLayout } from "./layouts/MainLayout";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { CrudPage } from "./pages/CrudPage";
+import { ModuleOverviewPage } from "./pages/ModuleOverviewPage";
 import { useAuth } from "./context/AuthContext";
 import { resources } from "./models/resources";
 
@@ -27,6 +28,7 @@ export default function App() {
       />
       <Route element={<ProtectedRoutes />}>
         <Route index element={<DashboardPage />} />
+        <Route path="moduly/:moduleKey" element={<ModuleOverviewPage />} />
         {resources.map((resource) => (
           <Route
             key={resource.key}

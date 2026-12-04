@@ -28,7 +28,11 @@ npm run preview
 
 - Logowanie JWT przez `/api/auth/login`, odnawianie tokenu i jego unieważnianie
   przy wylogowaniu.
-- Widok główny z podsumowaniem danych pobranych z API.
+- Pulpit główny z bezpośrednimi odnośnikami do wszystkich dziesięciu modułów.
+- Przeglądy dziesięciu grup funkcjonalnych z odnośnikami do rejestrów,
+  podsumowaniem danych i ostatnimi wpisami.
+- Dedykowane pulpity kadr, obecności, stołówki, kalendarza, pomocy dydaktycznych,
+  dydaktyki, ogłoszeń, zdrowia, sal i zarządzania placówką.
 - Moduły CRUD dla kadr i grafiku, dzieci i obecności, stołówki i diet, kalendarza,
   pomocy dydaktycznych, dziennika i dydaktyki, ogłoszeń, zdrowia i
   bezpieczeństwa, sal oraz danych placówki.

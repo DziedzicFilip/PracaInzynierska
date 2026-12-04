@@ -171,7 +171,21 @@ for (const definition of definitions) {
 
 export const resources = [...byKey.values()];
 export const getResource = (key) => byKey.get(key);
+const groupPaths = {
+  "Kadry i grafik": "kadry",
+  "Dzieci i obecności": "dzieci",
+  "Stołówka i diety": "stolowka",
+  "Roczny plan i kalendarz": "kalendarz",
+  "Pomoce dydaktyczne": "pomoce",
+  "Dziennik i dydaktyka": "dydaktyka",
+  "Ogłoszenia i relacje": "ogloszenia",
+  "Zdrowie i bezpieczeństwo": "zdrowie",
+  "Sale i harmonogram": "sale",
+  "Zarządzanie placówką": "placowka",
+};
+
 export const resourceGroups = [...new Set(resources.map((item) => item.group))].map((group) => ({
   title: group,
+  path: groupPaths[group],
   items: resources.filter((item) => item.group === group),
 }));

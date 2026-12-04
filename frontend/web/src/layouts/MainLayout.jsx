@@ -62,9 +62,24 @@ export function MainLayout() {
               <span className="nav-icon" aria-hidden="true">⌂</span>
               Pulpit główny
             </NavLink>
+            <section className="nav-group" aria-labelledby="module-overviews-title">
+              <h2 className="nav-group-title" id="module-overviews-title">Pulpity modułów</h2>
+              {resourceGroups.map((group) => (
+                <NavLink
+                  key={group.path}
+                  to={`/moduly/${group.path}`}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}
+                >
+                  <span className="nav-icon" aria-hidden="true">{group.items[0]?.icon || "▤"}</span>
+                  <span>{group.title}</span>
+                </NavLink>
+              ))}
+            </section>
+            <h2 className="nav-group-title nav-resources-title">Rejestry</h2>
             {resourceGroups.map((group) => (
               <section className="nav-group" key={group.title} aria-label={group.title}>
-                <h2 className="nav-group-title">{group.title}</h2>
+                <h3 className="nav-group-title">{group.title}</h3>
                 {group.items.map((item) => (
                   <NavLink
                     key={item.key}

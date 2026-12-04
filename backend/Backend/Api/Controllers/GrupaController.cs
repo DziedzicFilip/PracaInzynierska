@@ -35,16 +35,30 @@ public class GrupaController : ControllerBase
     [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
     public async Task<ActionResult<GrupaDto>> Create(GrupaDto dto, CancellationToken cancellationToken)
     {
-        var created = await _grupaService.CreateAsync(dto, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        try
+        {
+            var created = await _grupaService.CreateAsync(dto, cancellationToken);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new ProblemDetails { Detail = exception.Message });
+        }
     }
 
     [HttpPut("{id:int}")]
     [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
     public async Task<IActionResult> Update(int id, GrupaDto dto, CancellationToken cancellationToken)
     {
-        var updated = await _grupaService.UpdateAsync(id, dto, cancellationToken);
-        return updated ? NoContent() : NotFound();
+        try
+        {
+            var updated = await _grupaService.UpdateAsync(id, dto, cancellationToken);
+            return updated ? NoContent() : NotFound();
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new ProblemDetails { Detail = exception.Message });
+        }
     }
 
     [HttpDelete("{id:int}")]
@@ -53,5 +67,38 @@ public class GrupaController : ControllerBase
     {
         var deleted = await _grupaService.DeleteAsync(id, cancellationToken);
         return deleted ? NoContent() : NotFound();
+    }
+
+    [HttpPut("{id:int}/pracownicy/{pracownikId:int}")]
+    [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
+    public async Task<IActionResult> AddPracownik(
+        int id,
+        int pracownikId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var added = await _grupaService.AddPracownikAsync(id, pracownikId, cancellationToken);
+            return added ? NoContent() : NotFound();
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new ProblemDetails { Detail = exception.Message });
+        }
+        catch (InvalidOperationException exception)
+        {
+            return Conflict(new ProblemDetails { Detail = exception.Message });
+        }
+    }
+
+    [HttpDelete("{id:int}/pracownicy/{pracownikId:int}")]
+    [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
+    public async Task<IActionResult> RemovePracownik(
+        int id,
+        int pracownikId,
+        CancellationToken cancellationToken)
+    {
+        var removed = await _grupaService.RemovePracownikAsync(id, pracownikId, cancellationToken);
+        return removed ? NoContent() : NotFound();
     }
 }

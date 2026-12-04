@@ -14,7 +14,13 @@ public static class IdentityDataSeeder
         {
             if (!await roleManager.RoleExistsAsync(roleName))
             {
-                await roleManager.CreateAsync(new ApplicationRole { Name = roleName });
+                var result = await roleManager.CreateAsync(new ApplicationRole { Name = roleName });
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Nie udało się utworzyć roli {roleName}: " +
+                        string.Join("; ", result.Errors.Select(error => error.Description)));
+                }
             }
         }
 
@@ -53,12 +59,24 @@ public static class IdentityDataSeeder
 
         if (!await userManager.IsInRoleAsync(superAdmin, SystemRoles.SuperAdministrator))
         {
-            await userManager.AddToRoleAsync(superAdmin, SystemRoles.SuperAdministrator);
+            var result = await userManager.AddToRoleAsync(superAdmin, SystemRoles.SuperAdministrator);
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Nie udało się przypisać roli superadministratora: " +
+                    string.Join("; ", result.Errors.Select(error => error.Description)));
+            }
         }
 
         if (!await userManager.IsInRoleAsync(superAdmin, SystemRoles.Administrator))
         {
-            await userManager.AddToRoleAsync(superAdmin, SystemRoles.Administrator);
+            var result = await userManager.AddToRoleAsync(superAdmin, SystemRoles.Administrator);
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Nie udało się przypisać roli administratora: " +
+                    string.Join("; ", result.Errors.Select(error => error.Description)));
+            }
         }
     }
 }

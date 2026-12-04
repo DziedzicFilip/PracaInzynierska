@@ -121,6 +121,7 @@ namespace Api
             builder.Services.AddScoped<IGrupaService, GrupaService>();
             builder.Services.AddScoped<IWydarzenieKalendarzService, WydarzenieKalendarzService>();
             builder.Services.AddScoped<IGrafikPracyService, GrafikPracyService>();
+            builder.Services.AddScoped<IRegulaGrafikuPracyService, RegulaGrafikuPracyService>();
             builder.Services.AddScoped<INieobecnoscPracownikaService, NieobecnoscPracownikaService>();
             builder.Services.AddScoped<INadgodzinyPracownikaService, NadgodzinyPracownikaService>();
             builder.Services.AddScoped<IBadanieSzkoleniePracownikaService, BadanieSzkoleniePracownikaService>();

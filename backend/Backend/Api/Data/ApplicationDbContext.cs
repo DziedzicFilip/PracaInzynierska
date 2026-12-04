@@ -21,11 +21,14 @@ public class ApplicationDbContext :
     public DbSet<PomocDydaktyczna> PomoceDydaktyczne { get; set; } = null!;
     public DbSet<PosilekAlergen> PosilekAlergeny { get; set; } = null!;
     public DbSet<Pracownik> Pracownicy { get; set; } = null!;
+    public DbSet<PracownikGrupa> PracownicyGrupy { get; set; } = null!;
     public DbSet<Rodzic> Rodzice { get; set; } = null!;
     public DbSet<Grupa> Grupy { get; set; } = null!;
     public DbSet<WydarzenieKalendarz> WydarzeniaKalendarza { get; set; } = null!;
     public DbSet<GrafikPracy> GrafikPracy { get; set; } = null!;
+    public DbSet<RegulaGrafikuPracy> RegulyGrafikuPracy { get; set; } = null!;
     public DbSet<NieobecnoscPracownika> NieobecnosciPracownikow { get; set; } = null!;
+    public DbSet<NieobecnoscZastepstwo> NieobecnosciZastepstwa { get; set; } = null!;
     public DbSet<NadgodzinyPracownika> NadgodzinyPracownikow { get; set; } = null!;
     public DbSet<BadanieSzkoleniePracownika> BadaniaSzkoleniaPracownikow { get; set; } = null!;
     public DbSet<RezerwacjaSali> RezerwacjeSal { get; set; } = null!;
@@ -81,6 +84,12 @@ public class ApplicationDbContext :
         builder.Entity<Pracownik>().Property(e => e.Imie).HasMaxLength(100);
         builder.Entity<Pracownik>().Property(e => e.Nazwisko).HasMaxLength(100);
         builder.Entity<Pracownik>().HasIndex(e => e.UzytkownikId).IsUnique();
+        builder.Entity<RegulaGrafikuPracy>().HasIndex(e => new
+        {
+            e.PracownikId,
+            e.DzienTygodnia,
+            e.DataOd
+        });
         builder.Entity<Rodzic>().Property(e => e.Imie).HasMaxLength(100);
         builder.Entity<Rodzic>().Property(e => e.Nazwisko).HasMaxLength(100);
         builder.Entity<Rodzic>().Property(e => e.KodPinOdbior).HasMaxLength(10);
@@ -91,6 +100,9 @@ public class ApplicationDbContext :
         builder.Entity<WydarzenieKalendarz>().Property(e => e.Opis).HasColumnType("nvarchar(max)");
         builder.Entity<NadgodzinyPracownika>().Property(e => e.IloscGodzin).HasPrecision(5, 2);
         builder.Entity<NadgodzinyPracownika>().Property(e => e.Powod).HasMaxLength(255);
+        builder.Entity<NieobecnoscPracownika>().Property(e => e.Status).HasMaxLength(50);
+        builder.Entity<NieobecnoscPracownika>().Property(e => e.UwagiDecyzji).HasMaxLength(1000);
+        builder.Entity<NieobecnoscZastepstwo>().Property(e => e.Status).HasMaxLength(50);
         builder.Entity<BadanieSzkoleniePracownika>().Property(e => e.Typ).HasMaxLength(100);
         builder.Entity<RezerwacjaSali>().Property(e => e.Cel).HasMaxLength(255);
         builder.Entity<UsterkaPomocy>().Property(e => e.Opis).HasColumnType("nvarchar(max)");
@@ -137,6 +149,31 @@ public class ApplicationDbContext :
             .HasKey(entity => new { entity.DzieckoId, entity.DietaId });
         builder.Entity<DzieckoPlanZajec>()
             .HasKey(entity => new { entity.DzieckoId, entity.PlanZajecId });
+        builder.Entity<PracownikGrupa>()
+            .HasKey(entity => new { entity.PracownikId, entity.GrupaId });
+        builder.Entity<PracownikGrupa>()
+            .HasOne(entity => entity.Pracownik)
+            .WithMany(entity => entity.Grupy)
+            .HasForeignKey(entity => entity.PracownikId);
+        builder.Entity<PracownikGrupa>()
+            .HasOne(entity => entity.Grupa)
+            .WithMany(entity => entity.Pracownicy)
+            .HasForeignKey(entity => entity.GrupaId);
+        builder.Entity<NieobecnoscZastepstwo>()
+            .HasIndex(entity => new { entity.NieobecnoscPracownikaId, entity.PracownikId })
+            .IsUnique();
+        builder.Entity<NieobecnoscZastepstwo>()
+            .HasOne(entity => entity.NieobecnoscPracownika)
+            .WithMany(entity => entity.Zastepstwa)
+            .HasForeignKey(entity => entity.NieobecnoscPracownikaId);
+        builder.Entity<NieobecnoscZastepstwo>()
+            .HasOne(entity => entity.Pracownik)
+            .WithMany()
+            .HasForeignKey(entity => entity.PracownikId);
+        builder.Entity<NieobecnoscPracownika>()
+            .HasOne(entity => entity.Zastepca)
+            .WithMany()
+            .HasForeignKey(entity => entity.ZastepcaId);
     }
 
     private static void ConfigureRefreshTokens(ModelBuilder builder)

@@ -9,6 +9,6 @@ public class GrupaDto
     public string Nazwa { get; set; } = null!;
     [Required]
     public string WiekDzieci { get; set; } = null!;
-    public int WychowawcaId { get; set; }
     public int SalaId { get; set; }
+    public List<int> PracownikIds { get; set; } = new();
 }

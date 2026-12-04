@@ -340,14 +340,9 @@ namespace Api.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("WychowawcaId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("SalaId");
-
-                    b.HasIndex("WychowawcaId");
 
                     b.ToTable("Grupy");
                 });
@@ -520,11 +515,20 @@ namespace Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTimeOffset?>("DataDecyzjiUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateOnly>("DataDo")
                         .HasColumnType("date");
 
                     b.Property<DateOnly>("DataOd")
                         .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("DataZgloszeniaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("DecydentUzytkownikId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Powod")
                         .IsRequired()
@@ -532,6 +536,18 @@ namespace Api.Migrations
 
                     b.Property<int>("PracownikId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTimeOffset?>("TerminOdpowiedziUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UwagiDecyzji")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int?>("ZastepcaId")
                         .HasColumnType("int");
@@ -543,6 +559,38 @@ namespace Api.Migrations
                     b.HasIndex("ZastepcaId");
 
                     b.ToTable("NieobecnosciPracownikow");
+                });
+
+            modelBuilder.Entity("Api.Models.NieobecnoscZastepstwo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("DataOdpowiedziUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("NieobecnoscPracownikaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PracownikId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PracownikId");
+
+                    b.HasIndex("NieobecnoscPracownikaId", "PracownikId")
+                        .IsUnique();
+
+                    b.ToTable("NieobecnosciZastepstwa");
                 });
 
             modelBuilder.Entity("Api.Models.Obecnosc", b =>
@@ -856,6 +904,21 @@ namespace Api.Migrations
                     b.ToTable("Pracownicy");
                 });
 
+            modelBuilder.Entity("Api.Models.PracownikGrupa", b =>
+                {
+                    b.Property<int>("PracownikId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GrupaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PracownikId", "GrupaId");
+
+                    b.HasIndex("GrupaId");
+
+                    b.ToTable("PracownicyGrupy");
+                });
+
             modelBuilder.Entity("Api.Models.PrzeciwskazanieMedyczne", b =>
                 {
                     b.Property<int>("Id")
@@ -911,6 +974,39 @@ namespace Api.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("Api.Models.RegulaGrafikuPracy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly?>("DataDo")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("DataOd")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DzienTygodnia")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("GodzinaRozpoczecia")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("GodzinaZakonczenia")
+                        .HasColumnType("time");
+
+                    b.Property<int>("PracownikId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PracownikId", "DzienTygodnia", "DataOd");
+
+                    b.ToTable("RegulyGrafikuPracy");
                 });
 
             modelBuilder.Entity("Api.Models.RejestrPodaniaLekow", b =>
@@ -1403,15 +1499,7 @@ namespace Api.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Api.Models.Pracownik", "Wychowawca")
-                        .WithMany("Grupy")
-                        .HasForeignKey("WychowawcaId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
                     b.Navigation("Sala");
-
-                    b.Navigation("Wychowawca");
                 });
 
             modelBuilder.Entity("Api.Models.Incydent", b =>
@@ -1497,6 +1585,25 @@ namespace Api.Migrations
                     b.Navigation("Pracownik");
 
                     b.Navigation("Zastepca");
+                });
+
+            modelBuilder.Entity("Api.Models.NieobecnoscZastepstwo", b =>
+                {
+                    b.HasOne("Api.Models.NieobecnoscPracownika", "NieobecnoscPracownika")
+                        .WithMany("Zastepstwa")
+                        .HasForeignKey("NieobecnoscPracownikaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Pracownik", "Pracownik")
+                        .WithMany()
+                        .HasForeignKey("PracownikId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("NieobecnoscPracownika");
+
+                    b.Navigation("Pracownik");
                 });
 
             modelBuilder.Entity("Api.Models.Obecnosc", b =>
@@ -1649,6 +1756,25 @@ namespace Api.Migrations
                     b.Navigation("Uzytkownik");
                 });
 
+            modelBuilder.Entity("Api.Models.PracownikGrupa", b =>
+                {
+                    b.HasOne("Api.Models.Grupa", "Grupa")
+                        .WithMany("Pracownicy")
+                        .HasForeignKey("GrupaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Pracownik", "Pracownik")
+                        .WithMany("Grupy")
+                        .HasForeignKey("PracownikId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Grupa");
+
+                    b.Navigation("Pracownik");
+                });
+
             modelBuilder.Entity("Api.Models.PrzeciwskazanieMedyczne", b =>
                 {
                     b.HasOne("Api.Models.Dziecko", "Dziecko")
@@ -1669,6 +1795,17 @@ namespace Api.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Api.Models.RegulaGrafikuPracy", b =>
+                {
+                    b.HasOne("Api.Models.Pracownik", "Pracownik")
+                        .WithMany()
+                        .HasForeignKey("PracownikId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Pracownik");
                 });
 
             modelBuilder.Entity("Api.Models.RejestrPodaniaLekow", b =>
@@ -1869,6 +2006,13 @@ namespace Api.Migrations
             modelBuilder.Entity("Api.Models.Grupa", b =>
                 {
                     b.Navigation("Dzieci");
+
+                    b.Navigation("Pracownicy");
+                });
+
+            modelBuilder.Entity("Api.Models.NieobecnoscPracownika", b =>
+                {
+                    b.Navigation("Zastepstwa");
                 });
 
             modelBuilder.Entity("Api.Models.PlanZajec", b =>

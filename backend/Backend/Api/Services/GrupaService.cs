@@ -22,10 +22,10 @@ public class GrupaService : IGrupaService
             .Select(grupa => new GrupaDto
             {
                 Id = grupa.Id,
-                                Nazwa = grupa.Nazwa,
-                                WiekDzieci = grupa.WiekDzieci,
-                                WychowawcaId = grupa.WychowawcaId,
-                                SalaId = grupa.SalaId
+                Nazwa = grupa.Nazwa,
+                WiekDzieci = grupa.WiekDzieci,
+                SalaId = grupa.SalaId,
+                PracownikIds = grupa.Pracownicy.Select(item => item.PracownikId).ToList()
             })
             .ToListAsync(cancellationToken);
     }
@@ -37,22 +37,25 @@ public class GrupaService : IGrupaService
             .Select(grupa => new GrupaDto
             {
                 Id = grupa.Id,
-                                Nazwa = grupa.Nazwa,
-                                WiekDzieci = grupa.WiekDzieci,
-                                WychowawcaId = grupa.WychowawcaId,
-                                SalaId = grupa.SalaId
+                Nazwa = grupa.Nazwa,
+                WiekDzieci = grupa.WiekDzieci,
+                SalaId = grupa.SalaId,
+                PracownikIds = grupa.Pracownicy.Select(item => item.PracownikId).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<GrupaDto> CreateAsync(GrupaDto dto, CancellationToken cancellationToken = default)
     {
+        var pracownicy = await FindPracownicyAsync(dto.PracownikIds, cancellationToken);
         var entity = new Grupa
         {
             Nazwa = dto.Nazwa,
             WiekDzieci = dto.WiekDzieci,
-            WychowawcaId = dto.WychowawcaId,
             SalaId = dto.SalaId,
+            Pracownicy = pracownicy
+                .Select(pracownik => new PracownikGrupa { Pracownik = pracownik })
+                .ToList()
         };
         _dbContext.Grupy.Add(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -61,31 +64,126 @@ public class GrupaService : IGrupaService
 
     public async Task<bool> UpdateAsync(int id, GrupaDto dto, CancellationToken cancellationToken = default)
     {
-        var entity = await _dbContext.Grupy.FirstOrDefaultAsync(grupa => grupa.Id == id, cancellationToken);
+        var entity = await _dbContext.Grupy
+            .Include(grupa => grupa.Pracownicy)
+            .FirstOrDefaultAsync(grupa => grupa.Id == id, cancellationToken);
         if (entity is null)
         {
             return false;
         }
 
+        var pracownicy = await FindPracownicyAsync(dto.PracownikIds, cancellationToken);
         entity.Nazwa = dto.Nazwa;
         entity.WiekDzieci = dto.WiekDzieci;
-        entity.WychowawcaId = dto.WychowawcaId;
         entity.SalaId = dto.SalaId;
+        var existingIds = entity.Pracownicy
+            .Select(membership => membership.PracownikId)
+            .ToHashSet();
+        var targetIds = pracownicy.Select(pracownik => pracownik.Id).ToHashSet();
+        var membershipsToRemove = entity.Pracownicy
+            .Where(membership => !targetIds.Contains(membership.PracownikId))
+            .ToArray();
+        _dbContext.PracownicyGrupy.RemoveRange(membershipsToRemove);
+        foreach (var pracownik in pracownicy.Where(employee => !existingIds.Contains(employee.Id)))
+        {
+            entity.Pracownicy.Add(new PracownikGrupa
+            {
+                PracownikId = pracownik.Id,
+                GrupaId = entity.Id
+            });
+        }
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        var entity = await _dbContext.Grupy.FirstOrDefaultAsync(grupa => grupa.Id == id, cancellationToken);
+        var entity = await _dbContext.Grupy
+            .Include(grupa => grupa.Pracownicy)
+            .FirstOrDefaultAsync(grupa => grupa.Id == id, cancellationToken);
         if (entity is null)
         {
             return false;
         }
 
+        _dbContext.PracownicyGrupy.RemoveRange(entity.Pracownicy);
         _dbContext.Grupy.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
+    }
+
+    public async Task<bool> AddPracownikAsync(
+        int grupaId,
+        int pracownikId,
+        CancellationToken cancellationToken = default)
+    {
+        var group = await _dbContext.Grupy
+            .Include(item => item.Pracownicy)
+            .FirstOrDefaultAsync(item => item.Id == grupaId, cancellationToken);
+        if (group is null)
+        {
+            return false;
+        }
+
+        if (group.Pracownicy.Any(membership => membership.PracownikId == pracownikId))
+        {
+            throw new InvalidOperationException("Pracownik jest już przypisany do tej grupy.");
+        }
+
+        if (!await _dbContext.Pracownicy.AnyAsync(
+                employee => employee.Id == pracownikId,
+                cancellationToken))
+        {
+            throw new ArgumentException("Pracownik nie istnieje.");
+        }
+
+        group.Pracownicy.Add(new PracownikGrupa
+        {
+            PracownikId = pracownikId,
+            GrupaId = grupaId
+        });
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> RemovePracownikAsync(
+        int grupaId,
+        int pracownikId,
+        CancellationToken cancellationToken = default)
+    {
+        var membership = await _dbContext.PracownicyGrupy
+            .FirstOrDefaultAsync(item =>
+                item.GrupaId == grupaId && item.PracownikId == pracownikId,
+                cancellationToken);
+        if (membership is null)
+        {
+            return false;
+        }
+
+        _dbContext.PracownicyGrupy.Remove(membership);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private async Task<List<Pracownik>> FindPracownicyAsync(
+        IReadOnlyCollection<int> pracownikIds,
+        CancellationToken cancellationToken)
+    {
+        var distinctIds = pracownikIds.Distinct().ToArray();
+        if (distinctIds.Length != pracownikIds.Count)
+        {
+            throw new ArgumentException("Identyfikatory pracowników nie mogą się powtarzać.");
+        }
+
+        var pracownicy = await _dbContext.Pracownicy
+            .Where(pracownik => distinctIds.Contains(pracownik.Id))
+            .ToListAsync(cancellationToken);
+        if (pracownicy.Count != distinctIds.Length)
+        {
+            throw new ArgumentException("Co najmniej jeden pracownik nie istnieje.");
+        }
+
+        return pracownicy;
     }
 
     private static GrupaDto MapToDto(Grupa entity)
@@ -93,10 +191,10 @@ public class GrupaService : IGrupaService
         return new GrupaDto
         {
             Id = entity.Id,
-                            Nazwa = entity.Nazwa,
-                            WiekDzieci = entity.WiekDzieci,
-                            WychowawcaId = entity.WychowawcaId,
-                            SalaId = entity.SalaId
+            Nazwa = entity.Nazwa,
+            WiekDzieci = entity.WiekDzieci,
+            SalaId = entity.SalaId,
+            PracownikIds = entity.Pracownicy.Select(item => item.PracownikId).ToList()
         };
     }
 }

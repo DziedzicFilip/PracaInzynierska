@@ -7,6 +7,6 @@ public class Pracownik
     public ApplicationUser Uzytkownik { get; set; } = null!;
     public string Imie { get; set; } = null!;
     public string Nazwisko { get; set; } = null!;
-    public ICollection<Grupa> Grupy { get; set; } = new List<Grupa>();
+    public ICollection<PracownikGrupa> Grupy { get; set; } = new List<PracownikGrupa>();
 }
 

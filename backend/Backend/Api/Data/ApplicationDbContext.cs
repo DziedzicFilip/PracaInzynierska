@@ -80,10 +80,12 @@ public class ApplicationDbContext :
         builder.Entity<PomocDydaktyczna>().Property(e => e.StanIlosciowy).HasDefaultValue(1);
         builder.Entity<Pracownik>().Property(e => e.Imie).HasMaxLength(100);
         builder.Entity<Pracownik>().Property(e => e.Nazwisko).HasMaxLength(100);
+        builder.Entity<Pracownik>().Property(e => e.Stanowisko).HasMaxLength(100);
         builder.Entity<Pracownik>().HasIndex(e => e.UzytkownikId).IsUnique();
         builder.Entity<Rodzic>().Property(e => e.Imie).HasMaxLength(100);
         builder.Entity<Rodzic>().Property(e => e.Nazwisko).HasMaxLength(100);
         builder.Entity<Rodzic>().Property(e => e.KodPinOdbior).HasMaxLength(10);
+        builder.Entity<Rodzic>().Property(e => e.TelefonKontaktowy).HasMaxLength(20);
         builder.Entity<Rodzic>().HasIndex(e => e.UzytkownikId).IsUnique();
         builder.Entity<Grupa>().Property(e => e.Nazwa).HasMaxLength(100);
         builder.Entity<Grupa>().Property(e => e.WiekDzieci).HasMaxLength(50);
@@ -98,6 +100,7 @@ public class ApplicationDbContext :
         builder.Entity<UsterkaPomocy>().Property(e => e.DataZgloszenia).HasDefaultValueSql("CURRENT_TIMESTAMP");
         builder.Entity<Dziecko>().Property(e => e.Imie).HasMaxLength(100);
         builder.Entity<Dziecko>().Property(e => e.Nazwisko).HasMaxLength(100);
+        builder.Entity<Dziecko>().Property(e => e.Pesel).HasMaxLength(11);
         builder.Entity<DziennikZajec>().Property(e => e.Temat).HasMaxLength(255);
         builder.Entity<DziennikZajec>().Property(e => e.PodstawaProgramowa).HasColumnType("nvarchar(max)");
         builder.Entity<PlanDniaGrupy>().Property(e => e.Czynnosc).HasMaxLength(255);

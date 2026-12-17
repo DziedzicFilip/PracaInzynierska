@@ -1,6 +1,7 @@
 using Api.Data;
 using Api.Models;
 using Api.Models.DTOs.Auth;
+using Api.Security;
 using Api.Services;
 using Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -61,7 +62,9 @@ public class AuthServiceTests
         Assert.That(refresh.Response!.RefreshToken, Is.Not.EqualTo(oldRefreshToken));
 
         var db = provider.GetRequiredService<ApplicationDbContext>();
-        var oldToken = await db.RefreshTokens.SingleAsync(token => token.Token == oldRefreshToken);
+        var oldTokenHash = TokenHasher.ComputeSha256(oldRefreshToken);
+        var oldToken = await db.RefreshTokens.SingleAsync(token => token.Token == oldTokenHash);
+        Assert.That(oldToken.Token, Is.Not.EqualTo(oldRefreshToken));
         Assert.That(oldToken.IsRevoked, Is.True);
 
         var reused = await auth.RefreshTokenAsync(new RefreshTokenRequestDto

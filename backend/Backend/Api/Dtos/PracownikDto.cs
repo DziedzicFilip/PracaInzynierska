@@ -10,4 +10,6 @@ public class PracownikDto
     public string Imie { get; set; } = null!;
     [Required]
     public string Nazwisko { get; set; } = null!;
+    [MaxLength(100)]
+    public string? Stanowisko { get; set; }
 }

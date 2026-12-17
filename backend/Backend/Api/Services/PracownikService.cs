@@ -23,8 +23,9 @@ public class PracownikService : IPracownikService
             {
                 Id = pracownik.Id,
                                 UzytkownikId = pracownik.UzytkownikId,
-                                Imie = pracownik.Imie,
-                                Nazwisko = pracownik.Nazwisko
+                Imie = pracownik.Imie,
+                Nazwisko = pracownik.Nazwisko,
+                Stanowisko = pracownik.Stanowisko
             })
             .ToListAsync(cancellationToken);
     }
@@ -37,8 +38,9 @@ public class PracownikService : IPracownikService
             {
                 Id = pracownik.Id,
                                 UzytkownikId = pracownik.UzytkownikId,
-                                Imie = pracownik.Imie,
-                                Nazwisko = pracownik.Nazwisko
+                Imie = pracownik.Imie,
+                Nazwisko = pracownik.Nazwisko,
+                Stanowisko = pracownik.Stanowisko
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -51,7 +53,40 @@ public class PracownikService : IPracownikService
             Imie = dto.Imie,
             Nazwisko = dto.Nazwisko,
         };
+<<<<<<< Updated upstream
         _dbContext.Pracownicy.Add(entity);
+=======
+
+        var createResult = await _userManager.CreateAsync(user, request.Password);
+        if (!createResult.Succeeded)
+        {
+            return (null, createResult.Errors.Select(error => error.Description).ToArray());
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(user, request.Rola);
+        if (!roleResult.Succeeded)
+        {
+            if (transaction is not null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+            }
+            else
+            {
+                await _userManager.DeleteAsync(user);
+            }
+
+            return (null, roleResult.Errors.Select(error => error.Description).ToArray());
+        }
+
+        var employee = new Pracownik
+        {
+            UzytkownikId = user.Id,
+            Imie = request.Imie.Trim(),
+            Nazwisko = request.Nazwisko.Trim(),
+            Stanowisko = string.IsNullOrWhiteSpace(request.Stanowisko) ? request.Rola : request.Stanowisko.Trim()
+        };
+        _dbContext.Pracownicy.Add(employee);
+>>>>>>> Stashed changes
         await _dbContext.SaveChangesAsync(cancellationToken);
         return MapToDto(entity);
     }
@@ -67,6 +102,7 @@ public class PracownikService : IPracownikService
         entity.UzytkownikId = dto.UzytkownikId;
         entity.Imie = dto.Imie;
         entity.Nazwisko = dto.Nazwisko;
+        entity.Stanowisko = dto.Stanowisko;
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -90,8 +126,9 @@ public class PracownikService : IPracownikService
         {
             Id = entity.Id,
                             UzytkownikId = entity.UzytkownikId,
-                            Imie = entity.Imie,
-                            Nazwisko = entity.Nazwisko
+            Imie = entity.Imie,
+            Nazwisko = entity.Nazwisko,
+            Stanowisko = entity.Stanowisko
         };
     }
 }

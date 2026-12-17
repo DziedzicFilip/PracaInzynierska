@@ -22,10 +22,18 @@ public class GrupaService : IGrupaService
             .Select(grupa => new GrupaDto
             {
                 Id = grupa.Id,
+<<<<<<< Updated upstream
                                 Nazwa = grupa.Nazwa,
                                 WiekDzieci = grupa.WiekDzieci,
                                 WychowawcaId = grupa.WychowawcaId,
                                 SalaId = grupa.SalaId
+=======
+                Nazwa = grupa.Nazwa,
+                WiekDzieci = grupa.WiekDzieci,
+                LimitMiejsc = grupa.LimitMiejsc,
+                SalaId = grupa.SalaId,
+                PracownikIds = grupa.Pracownicy.Select(item => item.PracownikId).ToList()
+>>>>>>> Stashed changes
             })
             .ToListAsync(cancellationToken);
     }
@@ -37,10 +45,18 @@ public class GrupaService : IGrupaService
             .Select(grupa => new GrupaDto
             {
                 Id = grupa.Id,
+<<<<<<< Updated upstream
                                 Nazwa = grupa.Nazwa,
                                 WiekDzieci = grupa.WiekDzieci,
                                 WychowawcaId = grupa.WychowawcaId,
                                 SalaId = grupa.SalaId
+=======
+                Nazwa = grupa.Nazwa,
+                WiekDzieci = grupa.WiekDzieci,
+                LimitMiejsc = grupa.LimitMiejsc,
+                SalaId = grupa.SalaId,
+                PracownikIds = grupa.Pracownicy.Select(item => item.PracownikId).ToList()
+>>>>>>> Stashed changes
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -51,7 +67,11 @@ public class GrupaService : IGrupaService
         {
             Nazwa = dto.Nazwa,
             WiekDzieci = dto.WiekDzieci,
+<<<<<<< Updated upstream
             WychowawcaId = dto.WychowawcaId,
+=======
+            LimitMiejsc = dto.LimitMiejsc,
+>>>>>>> Stashed changes
             SalaId = dto.SalaId,
         };
         _dbContext.Grupy.Add(entity);
@@ -69,7 +89,11 @@ public class GrupaService : IGrupaService
 
         entity.Nazwa = dto.Nazwa;
         entity.WiekDzieci = dto.WiekDzieci;
+<<<<<<< Updated upstream
         entity.WychowawcaId = dto.WychowawcaId;
+=======
+        entity.LimitMiejsc = dto.LimitMiejsc;
+>>>>>>> Stashed changes
         entity.SalaId = dto.SalaId;
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
@@ -93,10 +117,18 @@ public class GrupaService : IGrupaService
         return new GrupaDto
         {
             Id = entity.Id,
+<<<<<<< Updated upstream
                             Nazwa = entity.Nazwa,
                             WiekDzieci = entity.WiekDzieci,
                             WychowawcaId = entity.WychowawcaId,
                             SalaId = entity.SalaId
+=======
+            Nazwa = entity.Nazwa,
+            WiekDzieci = entity.WiekDzieci,
+            LimitMiejsc = entity.LimitMiejsc,
+            SalaId = entity.SalaId,
+            PracownikIds = entity.Pracownicy.Select(item => item.PracownikId).ToList()
+>>>>>>> Stashed changes
         };
     }
 }

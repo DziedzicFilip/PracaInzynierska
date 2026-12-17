@@ -24,8 +24,9 @@ public class DzieckoService : IDzieckoService
                 Id = dziecko.Id,
                                 Imie = dziecko.Imie,
                                 Nazwisko = dziecko.Nazwisko,
-                                DataUrodzenia = dziecko.DataUrodzenia,
-                                GrupaId = dziecko.GrupaId
+                DataUrodzenia = dziecko.DataUrodzenia,
+                Pesel = dziecko.Pesel,
+                GrupaId = dziecko.GrupaId
             })
             .ToListAsync(cancellationToken);
     }
@@ -39,8 +40,9 @@ public class DzieckoService : IDzieckoService
                 Id = dziecko.Id,
                                 Imie = dziecko.Imie,
                                 Nazwisko = dziecko.Nazwisko,
-                                DataUrodzenia = dziecko.DataUrodzenia,
-                                GrupaId = dziecko.GrupaId
+                DataUrodzenia = dziecko.DataUrodzenia,
+                Pesel = dziecko.Pesel,
+                GrupaId = dziecko.GrupaId
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -52,6 +54,7 @@ public class DzieckoService : IDzieckoService
             Imie = dto.Imie,
             Nazwisko = dto.Nazwisko,
             DataUrodzenia = dto.DataUrodzenia,
+            Pesel = dto.Pesel,
             GrupaId = dto.GrupaId,
         };
         _dbContext.Dzieci.Add(entity);
@@ -70,6 +73,7 @@ public class DzieckoService : IDzieckoService
         entity.Imie = dto.Imie;
         entity.Nazwisko = dto.Nazwisko;
         entity.DataUrodzenia = dto.DataUrodzenia;
+        entity.Pesel = dto.Pesel;
         entity.GrupaId = dto.GrupaId;
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
@@ -95,8 +99,9 @@ public class DzieckoService : IDzieckoService
             Id = entity.Id,
                             Imie = entity.Imie,
                             Nazwisko = entity.Nazwisko,
-                            DataUrodzenia = entity.DataUrodzenia,
-                            GrupaId = entity.GrupaId
+            DataUrodzenia = entity.DataUrodzenia,
+            Pesel = entity.Pesel,
+            GrupaId = entity.GrupaId
         };
     }
 }

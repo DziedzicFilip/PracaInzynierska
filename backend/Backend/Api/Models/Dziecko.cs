@@ -1,4 +1,4 @@
-﻿namespace Api.Models;
+namespace Api.Models;
 
 public class Dziecko
 {
@@ -6,6 +6,7 @@ public class Dziecko
     public string Imie { get; set; } = null!;
     public string Nazwisko { get; set; } = null!;
     public DateOnly DataUrodzenia { get; set; }
+    public string? Pesel { get; set; }
     public int? GrupaId { get; set; }
     public Grupa? Grupa { get; set; }
     public ICollection<RodzicDziecko> Rodzice { get; set; } = new List<RodzicDziecko>();

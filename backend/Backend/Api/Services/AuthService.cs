@@ -1,6 +1,7 @@
 using Api.Data;
 using Api.Models;
 using Api.Models.DTOs.Auth;
+using Api.Security;
 using Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -35,11 +36,23 @@ public class AuthService : IAuthService
         CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
+        if (user is null)
         {
             return (false, null);
         }
 
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return (false, null);
+        }
+
+        if (!await _userManager.CheckPasswordAsync(user, request.Password))
+        {
+            await _userManager.AccessFailedAsync(user);
+            return (false, null);
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
         var response = await CreateSessionAsync(user, cancellationToken);
         return (true, response);
     }
@@ -48,9 +61,10 @@ public class AuthService : IAuthService
         RefreshTokenRequestDto request,
         CancellationToken cancellationToken = default)
     {
+        var tokenHash = TokenHasher.ComputeSha256(request.RefreshToken);
         var storedToken = await _dbContext.RefreshTokens
             .Include(token => token.User)
-            .FirstOrDefaultAsync(token => token.Token == request.RefreshToken, cancellationToken);
+            .FirstOrDefaultAsync(token => token.Token == tokenHash, cancellationToken);
 
         if (storedToken is null)
         {
@@ -78,8 +92,9 @@ public class AuthService : IAuthService
         string refreshToken,
         CancellationToken cancellationToken = default)
     {
+        var tokenHash = TokenHasher.ComputeSha256(refreshToken);
         var storedToken = await _dbContext.RefreshTokens
-            .FirstOrDefaultAsync(token => token.Token == refreshToken, cancellationToken);
+            .FirstOrDefaultAsync(token => token.Token == tokenHash, cancellationToken);
 
         if (storedToken is null)
         {
@@ -105,7 +120,7 @@ public class AuthService : IAuthService
 
         var refreshToken = new RefreshToken
         {
-            Token = refreshTokenValue,
+            Token = TokenHasher.ComputeSha256(refreshTokenValue),
             ExpiresAtUtc = DateTime.UtcNow.AddDays(_settings.RefreshTokenExpirationDays),
             CreatedAtUtc = DateTime.UtcNow,
             IsRevoked = false,

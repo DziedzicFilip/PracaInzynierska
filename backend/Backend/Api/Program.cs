@@ -1,14 +1,17 @@
 
 using Api.Data;
 using Api.Models;
+using Api.Security;
 using Api.Services;
 using Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using System.Threading.RateLimiting;
 
 namespace Api
 {
@@ -21,7 +24,10 @@ namespace Api
 
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers(options =>
+            {
+                options.Filters.Add<InputSecurityValidationFilter>();
+            });
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
@@ -65,9 +71,27 @@ namespace Api
                     options.Password.RequireLowercase = true;
                     options.Password.RequireNonAlphanumeric = false;
                     options.User.RequireUniqueEmail = true;
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 })
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
+
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.AddPolicy("auth", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0,
+                            AutoReplenishment = true
+                        }));
+            });
 
             builder.Services.Configure<JwtSettings>(
                 builder.Configuration.GetSection(JwtSettings.SectionName));
@@ -147,11 +171,28 @@ namespace Api
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
 
+<<<<<<< Updated upstream
+=======
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?? new[]
+                {
+                    "http://localhost:5173",
+                    "https://localhost:5173",
+                    "http://localhost:4173",
+                    "http://zarzadzanie-przedszkolem.runasp.net",
+                    "https://zarzadzanie-przedszkolem.runasp.net"
+                };
+
+>>>>>>> Stashed changes
             builder.Services.AddCors(options =>
             {
                 options.AddDefaultPolicy(policy =>
                 {
+<<<<<<< Updated upstream
                     policy.AllowAnyOrigin()
+=======
+                    policy.WithOrigins(allowedOrigins)
+>>>>>>> Stashed changes
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
@@ -172,6 +213,13 @@ namespace Api
                     .GetResult();
             }
 
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHsts();
+            }
+
+            app.UseMiddleware<SecurityHeadersMiddleware>();
+
             // Configure the HTTP request pipeline.
             app.UseSwagger();
             app.UseSwaggerUI();
@@ -182,12 +230,16 @@ namespace Api
             app.UseStaticFiles();
 
             app.UseCors();
+<<<<<<< Updated upstream
+=======
+            app.UseRateLimiter();
+>>>>>>> Stashed changes
 
             app.UseAuthentication();
             app.UseAuthorization();
 
-
             app.MapControllers();
+            app.MapFallbackToFile("index.html");
 
             app.Run();
         }

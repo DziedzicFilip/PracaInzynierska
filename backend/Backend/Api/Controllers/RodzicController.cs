@@ -32,11 +32,22 @@ public class RodzicController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
-    public async Task<ActionResult<RodzicDto>> Create(RodzicDto dto, CancellationToken cancellationToken)
+    [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator},{SystemRoles.Dyrektor}")]
+    public async Task<ActionResult<RodzicDto>> CreateWithAccount(
+        CreateRodzicRequest request,
+        CancellationToken cancellationToken)
     {
-        var created = await _rodzicService.CreateAsync(dto, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var (rodzic, errors) = await _rodzicService.CreateWithAccountAsync(request, cancellationToken);
+        if (rodzic is null)
+        {
+            return BadRequest(new ValidationProblemDetails(
+                new Dictionary<string, string[]>
+                {
+                    ["rodzic"] = errors.ToArray()
+                }));
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = rodzic.Id }, rodzic);
     }
 
     [HttpPut("{id:int}")]

@@ -33,17 +33,16 @@ public class NieobecnoscPracownikaService : INieobecnoscPracownikaService
 
     public async Task<NieobecnoscPracownikaDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-<<<<<<< Updated upstream
         return await _dbContext.NieobecnosciPracownikow.AsNoTracking()
             .Where(nieobecnoscPracownika => nieobecnoscPracownika.Id == id)
             .Select(nieobecnoscPracownika => new NieobecnoscPracownikaDto
             {
                 Id = nieobecnoscPracownika.Id,
-                                PracownikId = nieobecnoscPracownika.PracownikId,
-                                ZastepcaId = nieobecnoscPracownika.ZastepcaId,
-                                Powod = nieobecnoscPracownika.Powod,
-                                DataOd = nieobecnoscPracownika.DataOd,
-                                DataDo = nieobecnoscPracownika.DataDo
+                PracownikId = nieobecnoscPracownika.PracownikId,
+                ZastepcaId = nieobecnoscPracownika.ZastepcaId,
+                Powod = nieobecnoscPracownika.Powod,
+                DataOd = nieobecnoscPracownika.DataOd,
+                DataDo = nieobecnoscPracownika.DataDo
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -57,53 +56,6 @@ public class NieobecnoscPracownikaService : INieobecnoscPracownikaService
             Powod = dto.Powod,
             DataOd = dto.DataOd,
             DataDo = dto.DataDo,
-=======
-        ValidateDateRange(request.DataOd, request.DataDo);
-
-        int employeeId;
-        if (request.PracownikId.HasValue)
-        {
-            var exists = await _dbContext.Pracownicy
-                .AnyAsync(p => p.Id == request.PracownikId.Value, cancellationToken);
-            if (!exists)
-            {
-                throw new ArgumentException("Wskazany pracownik nie istnieje.");
-            }
-
-            employeeId = request.PracownikId.Value;
-        }
-        else
-        {
-            employeeId = await FindEmployeeIdAsync(userId, cancellationToken);
-        }
-
-        if (request.ZastepcaId.HasValue)
-        {
-            if (request.ZastepcaId.Value == employeeId)
-            {
-                throw new ArgumentException("Pracownik nie może być swoim własnym zastępcą.");
-            }
-
-            var subExists = await _dbContext.Pracownicy
-                .AnyAsync(p => p.Id == request.ZastepcaId.Value, cancellationToken);
-            if (!subExists)
-            {
-                throw new ArgumentException("Wskazany zastępca nie istnieje.");
-            }
-        }
-
-        var absence = new NieobecnoscPracownika
-        {
-            PracownikId = employeeId,
-            ZastepcaId = request.ZastepcaId,
-            Powod = request.Powod.Trim(),
-            DataOd = request.DataOd,
-            DataDo = request.DataDo,
-            Status = request.ZastepcaId.HasValue
-                ? NieobecnoscPracownikaStatus.Zaakceptowana
-                : NieobecnoscPracownikaStatus.OczekujeNaAkceptacje,
-            DataZgloszeniaUtc = DateTimeOffset.UtcNow
->>>>>>> Stashed changes
         };
         _dbContext.NieobecnosciPracownikow.Add(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);

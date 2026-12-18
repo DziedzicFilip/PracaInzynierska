@@ -32,7 +32,7 @@ public class RodzicController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator},{SystemRoles.Dyrektor}")]
+    [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
     public async Task<ActionResult<RodzicDto>> CreateWithAccount(
         CreateRodzicRequest request,
         CancellationToken cancellationToken)

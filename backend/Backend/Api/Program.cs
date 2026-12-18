@@ -171,8 +171,6 @@ namespace Api
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
 
-<<<<<<< Updated upstream
-=======
             var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                 ?? new[]
                 {
@@ -182,17 +180,11 @@ namespace Api
                     "http://zarzadzanie-przedszkolem.runasp.net",
                     "https://zarzadzanie-przedszkolem.runasp.net"
                 };
-
->>>>>>> Stashed changes
             builder.Services.AddCors(options =>
             {
                 options.AddDefaultPolicy(policy =>
                 {
-<<<<<<< Updated upstream
-                    policy.AllowAnyOrigin()
-=======
                     policy.WithOrigins(allowedOrigins)
->>>>>>> Stashed changes
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
@@ -230,10 +222,7 @@ namespace Api
             app.UseStaticFiles();
 
             app.UseCors();
-<<<<<<< Updated upstream
-=======
             app.UseRateLimiter();
->>>>>>> Stashed changes
 
             app.UseAuthentication();
             app.UseAuthorization();

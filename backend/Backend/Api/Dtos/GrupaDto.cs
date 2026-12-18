@@ -9,11 +9,10 @@ public class GrupaDto
     public string Nazwa { get; set; } = null!;
     [Required]
     public string WiekDzieci { get; set; } = null!;
-<<<<<<< Updated upstream
+    [Range(1, int.MaxValue)]
     public int WychowawcaId { get; set; }
-=======
     [Range(1, 100)]
     public int? LimitMiejsc { get; set; }
->>>>>>> Stashed changes
+    [Range(1, int.MaxValue)]
     public int SalaId { get; set; }
 }

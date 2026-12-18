@@ -33,10 +33,21 @@ public class PracownikController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = $"{SystemRoles.Administrator},{SystemRoles.SuperAdministrator}")]
-    public async Task<ActionResult<PracownikDto>> Create(PracownikDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<PracownikDto>> Create(
+        CreatePracownikRequest request,
+        CancellationToken cancellationToken)
     {
-        var created = await _pracownikService.CreateAsync(dto, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var (pracownik, errors) = await _pracownikService.CreateWithAccountAsync(request, cancellationToken);
+        if (pracownik is null)
+        {
+            return BadRequest(new ValidationProblemDetails(
+                new Dictionary<string, string[]>
+                {
+                    ["pracownik"] = errors.ToArray()
+                }));
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = pracownik.Id }, pracownik);
     }
 
     [HttpPut("{id:int}")]

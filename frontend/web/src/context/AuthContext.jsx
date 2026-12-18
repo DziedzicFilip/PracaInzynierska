@@ -10,7 +10,7 @@ const previewUser = {
 };
 
 function isPreviewAccessEnabled() {
-  return import.meta.env.DEV && sessionStorage.getItem(PREVIEW_ACCESS_KEY) === "true";
+  return Boolean(import.meta.env?.DEV) && sessionStorage.getItem(PREVIEW_ACCESS_KEY) === "true";
 }
 
 function readUser() {
@@ -66,7 +66,7 @@ export function AuthProvider({ children }) {
   };
 
   const enterPreview = () => {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env?.DEV) return;
     sessionStorage.removeItem("accessToken");
     sessionStorage.removeItem("refreshToken");
     sessionStorage.setItem(PREVIEW_ACCESS_KEY, "true");

@@ -2,6 +2,7 @@ using Api.Data;
 using Api.Dtos;
 using Api.Models;
 using Api.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Services;
@@ -9,10 +10,17 @@ namespace Api.Services;
 public class PracownikService : IPracownikService
 {
     private readonly ApplicationDbContext _dbContext;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly RoleManager<ApplicationRole> _roleManager;
 
-    public PracownikService(ApplicationDbContext dbContext)
+    public PracownikService(
+        ApplicationDbContext dbContext,
+        UserManager<ApplicationUser> userManager,
+        RoleManager<ApplicationRole> roleManager)
     {
         _dbContext = dbContext;
+        _userManager = userManager;
+        _roleManager = roleManager;
     }
 
     public async Task<IReadOnlyCollection<PracownikDto>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -45,18 +53,69 @@ public class PracownikService : IPracownikService
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<PracownikDto> CreateAsync(PracownikDto dto, CancellationToken cancellationToken = default)
+    public async Task<(PracownikDto? Pracownik, IReadOnlyCollection<string> Errors)> CreateWithAccountAsync(
+        CreatePracownikRequest request,
+        CancellationToken cancellationToken = default)
     {
+        var role = request.Rola.Trim();
+        if (!SystemRoles.EmployeeRoles.Contains(role, StringComparer.Ordinal))
+        {
+            return (null, new[] { "Wybrana rola pracownika jest nieprawidłowa." });
+        }
+
+        if (!await _roleManager.RoleExistsAsync(role))
+        {
+            return (null, new[] { $"Rola {role} nie została skonfigurowana." });
+        }
+
+        await using var transaction = _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+
+        var user = new ApplicationUser
+        {
+            Email = request.Email.Trim(),
+            UserName = request.UserName.Trim(),
+            EmailConfirmed = true
+        };
+
+        var createResult = await _userManager.CreateAsync(user, request.Password);
+        if (!createResult.Succeeded)
+        {
+            return (null, createResult.Errors.Select(error => error.Description).ToArray());
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(user, role);
+        if (!roleResult.Succeeded)
+        {
+            if (transaction is not null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+            }
+            else
+            {
+                await _userManager.DeleteAsync(user);
+            }
+
+            return (null, roleResult.Errors.Select(error => error.Description).ToArray());
+        }
+
         var entity = new Pracownik
         {
-            UzytkownikId = dto.UzytkownikId,
-            Imie = dto.Imie,
-            Nazwisko = dto.Nazwisko,
-            Stanowisko = dto.Stanowisko,
+            UzytkownikId = user.Id,
+            Imie = request.Imie.Trim(),
+            Nazwisko = request.Nazwisko.Trim(),
+            Stanowisko = string.IsNullOrWhiteSpace(request.Stanowisko) ? null : request.Stanowisko.Trim()
         };
         _dbContext.Pracownicy.Add(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
-        return MapToDto(entity);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        return (MapToDto(entity), Array.Empty<string>());
     }
 
     public async Task<bool> UpdateAsync(int id, PracownikDto dto, CancellationToken cancellationToken = default)
